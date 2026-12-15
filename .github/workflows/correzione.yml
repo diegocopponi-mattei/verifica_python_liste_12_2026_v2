@@ -14,18 +14,25 @@ jobs:
 
       - name: Controllo scadenza verifica
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           import datetime, os, sys
+
           # IMPOSTA QUI DATA E ORA DI FINE IN UTC (es. 11:20 italiane = 10:20 UTC)
           scadenza = datetime.datetime.fromisoformat("2026-12-16T10:20:00+00:00")
           adesso = datetime.datetime.now(datetime.timezone.utc)
+
+          print(f"Ora attuale UTC: {adesso.strftime('%H:%M:%S')}")
+          print(f"Scadenza UTC:    {scadenza.strftime('%H:%M:%S')}")
+
           if adesso > scadenza:
-              msg = f"TEMPO SCADUTO: consegna effettuata alle {adesso.strftime(\"%H:%M:%S\")} UTC (limite: {scadenza.strftime(\"%H:%M:%S\")} UTC)."
+              ora_consegna = adesso.strftime("%H:%M:%S")
+              ora_limite = scadenza.strftime("%H:%M:%S")
+              msg = f"TEMPO SCADUTO: consegna effettuata alle {ora_consegna} UTC (limite: {ora_limite} UTC)."
               print(msg)
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
                   f.write(f"## ❌ {msg}\n")
               sys.exit(1)
-          '
+          EOF
 
       - name: Verifica integrità dei file di test
         run: |
