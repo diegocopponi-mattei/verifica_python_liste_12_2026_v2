@@ -1,0 +1,40 @@
+name: Correzione Automatica
+
+on:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica il codice del repository
+        uses: actions/checkout@v5
+
+      - name: Controllo scadenza verifica
+        run: |
+          # Data e ora limite in formato UTC (es. 11:00 ora italiana CET = 10:00 UTC)
+          SCADENZA="2026-12-09T10:20:00Z"
+          LIMITE_TS=$(date -d "$SCADENZA" +%s)
+          ORA_ATTUALE_TS=$(date +%s)
+          if [ "$ORA_ATTUALE_TS" -gt "$LIMITE_TS" ]; then
+            echo "❌ TEMPO SCADUTO: il push è stato effettuato oltre l'orario consentito ($SCADENZA)." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+      - name: Verifica integrità file di test
+        run: |
+          echo "a253484a06f6184d5cb05a397fe6a916c369d4c9a776e5b15c19dd30619a03da  test_esercizi.py" | sha256sum -c -
+          echo "85a3f5f8c30b5d123f136812675c96469647394de5b70e8841dd22d76dcd38f1  conftest.py" | sha256sum -c -
+
+      - name: Configura Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Installa pytest
+        run: pip install pytest
+
+      - name: Esegui i test di verifica
+        run: pytest -v -s
