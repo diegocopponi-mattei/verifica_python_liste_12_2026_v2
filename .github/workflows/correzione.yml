@@ -36,16 +36,22 @@ jobs:
 
       - name: Verifica integrità dei file di test
         run: |
-          HASH_TEST_ATTESO="f1254d823264f811a2a1b19af95e0af8cb0a6bbbcd03d951714f80476405fb1e"
-          HASH_CONF_ATTESO="4b85867537ed2dbf539a6f0c71a7c1e4a893867a5378fed1217a806dfa0b5649"
+          python3 - << 'EOF'
+          import hashlib, os, sys
 
-          HASH_TEST_REALE=$(sha256sum test_esercizi.py | awk '{print $1}')
-          HASH_CONF_REALE=$(sha256sum conftest.py | awk '{print $1}')
+          HASH_TEST_ATTESO="a5b1b9e95bb68aa57a8c44d575a6c32965929fd019191df51981c8d0c983921d"
+          HASH_CONF_ATTESO="bb87c2987ac77a31809a81754a1c50996dcd21afa2d60469228f2ea88aafb6ad"
 
-          if [ "$HASH_TEST_ATTESO" != "$HASH_TEST_REALE" ] || [ "$HASH_CONF_ATTESO" != "$HASH_CONF_REALE" ]; then
-            echo "## ❌ VERIFICA ANNULLATA: I file di test sono stati modificati!" >> $GITHUB_STEP_SUMMARY
-            exit 1
-          fi
+          def sha256_norm(percorso):
+              with open(percorso, "rb") as f:
+                  dati = f.read().replace(b"\r\n", b"\n")
+              return hashlib.sha256(dati).hexdigest()
+
+          if sha256_norm("test_esercizi.py") != HASH_TEST_ATTESO or sha256_norm("conftest.py") != HASH_CONF_ATTESO:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("## ❌ VERIFICA ANNULLATA: I file di test sono stati modificati!\n")
+              sys.exit(1)
+          EOF
 
       - name: Configura Python
         uses: actions/setup-python@v6
