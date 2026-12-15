@@ -242,14 +242,37 @@ def test_divieto_funzioni_builtin():
             )
 
 
-# --- Controllo presenza commenti (#) ---
+# --- Controllo presenza commenti (#) su ogni funzione ---
 def test_presenza_commenti():
-    commenti = []
-    with open("esercizi.py", "rb") as f:
-        tokens = tokenize.tokenize(f.readline)
-        for token in tokens:
-            if token.type == tokenize.COMMENT:
-                if not token.string.startswith("# TODO"):
-                    commenti.append(token.string)
+    with open("esercizi.py", "r", encoding="utf-8") as f:
+        sorgente = f.read()
 
-    assert len(commenti) >= 6, "Devi inserire almeno 6 commenti per spiegare i passaggi del tuo codice!"
+    albero = ast.parse(sorgente)
+    intervalli_funzioni = {}
+    for nodo in albero.body:
+        if isinstance(nodo, ast.FunctionDef):
+            intervalli_funzioni[nodo.name] = (nodo.lineno, nodo.end_lineno)
+
+    commenti_per_funzione = {nome: 0 for nome in intervalli_funzioni}
+
+    with open("esercizi.py", "rb") as f:
+        for token in tokenize.tokenize(f.readline):
+            if token.type == tokenize.COMMENT:
+                testo_commento = token.string.lstrip("#").strip()
+                # Ignora i TODO dello scheletro e i commenti vuoti
+                if not testo_commento or testo_commento.upper().startswith("TODO"):
+                    continue
+                riga = token.start[0]
+                for nome, (inizio, fine) in intervalli_funzioni.items():
+                    if inizio <= riga <= fine:
+                        commenti_per_funzione[nome] += 1
+                        break
+
+    funzioni_carenti = [
+        f"{nome} ({n}/2)" for nome, n in commenti_per_funzione.items() if n < 2
+    ]
+
+    assert not funzioni_carenti, (
+        "Devi inserire almeno 2 commenti significativi dentro OGNI funzione. "
+        f"Mancano commenti in: {', '.join(funzioni_carenti)}"
+    )
