@@ -1,112 +1,120 @@
-def trova_minimo(numeri: list[int]) -> int | None:
+def indice_minimo(numeri: list[int]) -> int | None:
     """
-    Restituisce il valore minimo presente nella lista senza usare min() o sorted().
+    Restituisce l'indice (posizione) del valore minimo presente nella lista
+    senza usare min(), sorted() o .index().
+    A parità di valore minimo, restituisce il primo indice incontrato.
     Se la lista è vuota, restituisce None.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def trova_massimo(numeri: list[int]) -> int | None:
+def conta_maggiori_di(numeri: list[int | float], soglia: int | float) -> int:
     """
-    Restituisce il valore massimo presente nella lista senza usare max() o sorted().
-    Se la lista è vuota, restituisce None.
-    """
-    # TODO: Scrivi qui il tuo codice
-    pass
-
-
-def calcola_media(numeri: list[int | float]) -> float:
-    """
-    Restituisce la media aritmetica dei valori nella lista senza usare sum().
-    Se la lista è vuota, restituisce 0.0.
+    Restituisce quanti elementi della lista sono strettamente maggiori di 'soglia'.
+    Se la lista è vuota, restituisce 0.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def elimina_elemento(lista: list, valore) -> list:
+def calcola_differenza_estremi(numeri: list[int | float]) -> int | float:
     """
-    Restituisce una lista contenente tutti gli elementi di 'lista'
-    tranne la prima occorrenza di 'valore'.
-    Se 'valore' non è presente, restituisce la lista senza modificarla.
-    """
-    # TODO: Scrivi qui il tuo codice
-    pass
-
-
-def inserisci_elemento(lista: list, indice: int, valore) -> list:
-    """
-    Restituisce una lista in cui 'valore' è inserito alla posizione 'indice'.
+    Restituisce la differenza tra il valore massimo e il valore minimo della lista
+    (massimo - minimo) senza usare min(), max() o sorted().
+    Se la lista è vuota o contiene un solo elemento, restituisce 0.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def somma_pari(numeri: list[int]) -> int:
+def sostituisci_prima_occorrenza(lista: list, vecchio, nuovo) -> list:
     """
-    Restituisce la somma dei soli numeri pari presenti nella lista.
-    Se non ci sono numeri pari o la lista è vuota, restituisce 0.
-    """
-    # TODO: Scrivi qui il tuo codice
-    pass
-
-
-def conta_vocali(testo: str) -> int:
-    """
-    Restituisce il numero di vocali (a, e, i, o, u) presenti nella stringa,
-    ignorando la differenza tra maiuscole e minuscole.
+    Restituisce una lista in cui la prima occorrenza di 'vecchio'
+    viene sostituita con 'nuovo'.
+    Se 'vecchio' non è presente, restituisce la lista senza modificarla.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def studente_migliore(nomi: list[str], voti: list[int | float]) -> str | None:
+def rimuovi_a_indice(lista: list, indice: int) -> list:
     """
-    Date due liste parallele (nomi degli studenti e rispettivi voti),
-    restituisce il nome dello studente con il voto più alto senza usare max().
-    A parità di voto massimo, restituisce il primo incontrato.
+    Restituisce una lista ottenuta rimuovendo l'elemento alla posizione 'indice'.
+    Se 'indice' non è valido (negativo o >= lunghezza della lista),
+    restituisce la lista senza modificarla.
+    """
+    # TODO: Scrivi qui il tuo codice
+    pass
+
+
+def somma_dispari_positivi(numeri: list[int]) -> int:
+    """
+    Restituisce la somma dei soli numeri che sono contemporaneamente
+    dispari e strettamente maggiori di zero (> 0).
+    Se non ci sono numeri con queste caratteristiche o la lista è vuota, restituisce 0.
+    """
+    # TODO: Scrivi qui il tuo codice
+    pass
+
+
+def conta_consonanti(testo: str) -> int:
+    """
+    Restituisce il numero di consonanti dell'alfabeto inglese presenti nella stringa,
+    ignorando maiuscole/minuscole, vocali (a, e, i, o, u), spazi, numeri e simboli.
+    """
+    # TODO: Scrivi qui il tuo codice
+    pass
+
+
+def prodotto_piu_economico(prodotti: list[str], prezzi: list[float]) -> str | None:
+    """
+    Date due liste parallele (nomi dei prodotti e rispettivi prezzi),
+    restituisce il nome del prodotto con il prezzo più basso senza usare min().
+    A parità di prezzo minimo, restituisce il primo incontrato.
     Se le liste sono vuote o hanno lunghezza diversa, restituisce None.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def filtra_sufficienze(nomi: list[str], voti: list[int | float]) -> list[str]:
+def filtra_sotto_scorta(prodotti: list[str], giacenze: list[int], soglia: int) -> list[str]:
     """
-    Date due liste parallele (nomi degli studenti e rispettivi voti),
-    restituisce una lista contenente i nomi degli studenti con voto >= 6.
+    Date due liste parallele (nomi dei prodotti e rispettive quantità in magazzino),
+    restituisce una lista con i nomi dei prodotti la cui giacenza è strettamente
+    inferiore a 'soglia' (< soglia).
     Se le liste sono vuote o hanno lunghezza diversa, restituisce [].
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def calcola_spesa_totale(prezzi: list[float], quantita: list[int]) -> float:
+def calcola_incasso_scontato(prezzi: list[float], quantita: list[int], sconto_perc: float) -> float:
     """
-    Date due liste parallele (prezzo unitario e quantità acquistata di ogni prodotto),
-    restituisce la spesa totale complessiva senza usare sum().
+    Date due liste parallele (prezzo unitario e quantità venduta di ogni articolo),
+    calcola l'incasso totale e applica lo sconto percentuale 'sconto_perc'
+    (es. sconto_perc=10 significa sconto del 10%, quindi totale * 0.90) senza usare sum().
     Se le liste sono vuote o hanno lunghezza diversa, restituisce 0.0.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def scrivi_lista_su_file(percorso_file: str, elementi: list) -> None:
+def salva_dati_separati(percorso_file: str, elementi: list) -> None:
     """
     Scrive nel file indicato da 'percorso_file' tutti gli elementi della lista
-    separati da una virgola (es. "mela,pera,banana" oppure "10,20,30").
+    separati da punto e virgola ';' (es. "Nord;Centro;Sud" oppure "12;45;8").
     Se la lista è vuota, crea comunque un file vuoto.
     """
     # TODO: Scrivi qui il tuo codice
     pass
 
 
-def leggi_lista_da_file(percorso_file: str) -> list[str]:
+def leggi_interi_da_file(percorso_file: str) -> list[int]:
     """
-    Legge il contenuto del file indicato da 'percorso_file' (valori separati da virgola,
-    anche su una sola riga) e restituisce una lista di stringhe pulite da eventuali
-    spazi o ritorni a capo. Se il file è vuoto, restituisce [].
+    Legge il contenuto del file indicato da 'percorso_file' (numeri interi separati
+    da punto e virgola ';', anche su una sola riga) e restituisce una lista di int.
+    Se il file è vuoto, restituisce [].
     """
     # TODO: Scrivi qui il tuo codice
     pass
