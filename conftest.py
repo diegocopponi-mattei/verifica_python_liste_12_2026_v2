@@ -37,15 +37,15 @@ PUNTEGGI_TEST = {
 
     # --- Fascia 4: Gestione File (15 punti ciascuno = 30 punti) ---
     "test_salva_dati_separati_base": 7,
-    "test_salva_dati_separati_random": 8,
+    "test_salva_dati_separati_random": 7,
 
     "test_leggi_interi_da_file_base": 7,
-    "test_leggi_interi_da_file_random": 8,
+    "test_leggi_interi_da_file_random": 7,
 
     # --- Qualità del codice e vincoli (8 punti) ---
     "test_divieto_funzioni_builtin": 4,
     "test_presenza_docstring": 2,
-    "test_presenza_commenti": 2,
+    "test_presenza_commenti": 4,
 }
 
 risultati = {}
