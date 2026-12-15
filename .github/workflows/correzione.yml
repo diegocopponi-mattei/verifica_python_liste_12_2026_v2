@@ -2,10 +2,10 @@ name: Correzione Automatica
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main, master ]
 
 jobs:
-  run-tests:
+  valutazione:
     runs-on: ubuntu-latest
 
     steps:
@@ -14,19 +14,31 @@ jobs:
 
       - name: Controllo scadenza verifica
         run: |
-          # Data e ora limite in formato UTC (es. 11:00 ora italiana CET = 10:00 UTC)
-          SCADENZA="2026-12-09T10:20:00Z"
-          LIMITE_TS=$(date -d "$SCADENZA" +%s)
-          ORA_ATTUALE_TS=$(date +%s)
-          if [ "$ORA_ATTUALE_TS" -gt "$LIMITE_TS" ]; then
-            echo "❌ TEMPO SCADUTO: il push è stato effettuato oltre l'orario consentito ($SCADENZA)." >> $GITHUB_STEP_SUMMARY
+          python3 -c '
+          import datetime, os, sys
+          # IMPOSTA QUI DATA E ORA DI FINE IN UTC (es. 11:20 italiane = 10:20 UTC)
+          scadenza = datetime.datetime.fromisoformat("2026-12-16T10:20:00+00:00")
+          adesso = datetime.datetime.now(datetime.timezone.utc)
+          if adesso > scadenza:
+              msg = f"TEMPO SCADUTO: consegna effettuata alle {adesso.strftime(\"%H:%M:%S\")} UTC (limite: {scadenza.strftime(\"%H:%M:%S\")} UTC)."
+              print(msg)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(f"## ❌ {msg}\n")
+              sys.exit(1)
+          '
+
+      - name: Verifica integrità dei file di test
+        run: |
+          HASH_TEST_ATTESO="f1254d823264f811a2a1b19af95e0af8cb0a6bbbcd03d951714f80476405fb1e"
+          HASH_CONF_ATTESO="4b85867537ed2dbf539a6f0c71a7c1e4a893867a5378fed1217a806dfa0b5649"
+
+          HASH_TEST_REALE=$(sha256sum test_esercizi.py | awk '{print $1}')
+          HASH_CONF_REALE=$(sha256sum conftest.py | awk '{print $1}')
+
+          if [ "$HASH_TEST_ATTESO" != "$HASH_TEST_REALE" ] || [ "$HASH_CONF_ATTESO" != "$HASH_CONF_REALE" ]; then
+            echo "## ❌ VERIFICA ANNULLATA: I file di test sono stati modificati!" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
-
-      - name: Verifica integrità file di test
-        run: |
-          echo "a253484a06f6184d5cb05a397fe6a916c369d4c9a776e5b15c19dd30619a03da  test_esercizi.py" | sha256sum -c -
-          echo "85a3f5f8c30b5d123f136812675c96469647394de5b70e8841dd22d76dcd38f1  conftest.py" | sha256sum -c -
 
       - name: Configura Python
         uses: actions/setup-python@v6
@@ -36,5 +48,5 @@ jobs:
       - name: Installa pytest
         run: pip install pytest
 
-      - name: Esegui i test di verifica
+      - name: Esegui valutazione automatica
         run: pytest -v -s
