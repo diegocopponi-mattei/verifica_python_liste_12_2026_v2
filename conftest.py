@@ -15,11 +15,11 @@ STRUTTURA_VALUTAZIONE = {
     "test_rimuovi_a_indice_base": (1, 2),
     "test_rimuovi_a_indice_random": (1, 2),
 
-    # --- Indicatore 2: Filtri e stringhe (Peso 2.4 -> max 12 pt) ---
+    # --- Indicatore 2: Filtri e stringhe (Peso 3 -> max 15 pt) ---
     "test_somma_dispari_positivi_base": (2, 3),
-    "test_somma_dispari_positivi_random": (2, 3),
-    "test_conta_consonanti_base": (2, 3),
-    "test_conta_consonanti_random": (2, 3),
+    "test_somma_dispari_positivi_random": (2, 4),
+    "test_conta_consonanti_base": (2, 4),
+    "test_conta_consonanti_random": (2, 4),
 
     # --- Indicatore 3: Liste parallele (Peso 6 -> max 30 pt) ---
     "test_prodotto_piu_economico_base": (3, 5),
@@ -29,10 +29,10 @@ STRUTTURA_VALUTAZIONE = {
     "test_calcola_incasso_scontato_base": (3, 5),
     "test_calcola_incasso_scontato_random": (3, 5),
 
-    # --- Indicatore 4: Gestione File (Peso 5.6 -> max 28 pt) ---
-    "test_salva_dati_separati_base": (4, 7),
-    "test_salva_dati_separati_random": (4, 7),
-    "test_leggi_interi_da_file_base": (4, 7),
+    # --- Indicatore 4: Gestione File (Peso 5 -> max 25 pt) ---
+    "test_salva_dati_separati_base": (4, 6),
+    "test_salva_dati_separati_random": (4, 6),
+    "test_leggi_interi_da_file_base": (4, 6),
     "test_leggi_interi_da_file_random": (4, 7),
 
     # --- Indicatore 5: Qualità e vincoli (Peso 2 -> max 10 pt) ---
@@ -42,11 +42,11 @@ STRUTTURA_VALUTAZIONE = {
 }
 
 INDICATORI = {
-    1: ("Liste singole", 4.0),
-    2: ("Filtri e stringhe", 2.4),
-    3: ("Liste parallele", 6.0),
-    4: ("Gestione File", 5.6),
-    5: ("Qualità e vincoli", 2.0),
+    1: ("Liste singole", 4),
+    2: ("Filtri e stringhe", 3),
+    3: ("Liste parallele", 6),
+    4: ("Gestione File", 5),
+    5: ("Qualità e vincoli", 2),
 }
 
 risultati = {}
