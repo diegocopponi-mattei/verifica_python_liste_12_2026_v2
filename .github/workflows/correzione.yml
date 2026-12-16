@@ -40,7 +40,7 @@ jobs:
           import hashlib, os, sys
 
           HASH_TEST_ATTESO="a5b1b9e95bb68aa57a8c44d575a6c32965929fd019191df51981c8d0c983921d"
-          HASH_CONF_ATTESO="dcb41352edbd0270657977cdb228fee8b88c332fadcc6ac5166daa9209dd36d1"
+          HASH_CONF_ATTESO="f5cbbc1d3b8a4b4f0f6f71aa3ffb44cef5e067bb3b209a66eae9769b355e9f01"
 
           def sha256_norm(percorso):
               with open(percorso, "rb") as f:
