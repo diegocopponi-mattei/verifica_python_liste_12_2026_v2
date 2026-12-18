@@ -1,278 +1,337 @@
 import ast
-import math
+import inspect
+import os
 import random
-import tokenize
+import string
+import pytest
 import esercizi
-from esercizi import (
-    indice_minimo,
-    conta_maggiori_di,
-    calcola_differenza_estremi,
-    sostituisci_prima_occorrenza,
-    rimuovi_a_indice,
-    somma_dispari_positivi,
-    conta_consonanti,
-    prodotto_piu_economico,
-    filtra_sotto_scorta,
-    calcola_incasso_scontato,
-    salva_dati_separati,
-    leggi_interi_da_file,
-)
 
-# --- 1. Test indice_minimo ---
+# Funzioni built-in vietate nell'Indicatore 5
+BUILTIN_VIETATE = {"min", "max", "sum", "sorted"}
+
+
+def controlla_implementata(func):
+    """
+    Fallisce il test senza traceback se il corpo della funzione contiene solo
+    docstring, commenti (# TODO...) e/o pass / ...
+    """
+    try:
+        sorgente = inspect.getsource(func)
+        albero = ast.parse(sorgente)
+        funzione_ast = albero.body[0]
+    except Exception:
+        return  # Se non riesce a leggere il sorgente, lascia proseguire il test normale
+
+    istruzioni_reali = []
+    for idx, stmt in enumerate(funzione_ast.body):
+        if (
+            idx == 0
+            and isinstance(stmt, ast.Expr)
+            and isinstance(stmt.value, ast.Constant)
+            and isinstance(stmt.value.value, str)
+        ):
+            continue  # docstring
+        if isinstance(stmt, ast.Pass):
+            continue  # pass
+        if (
+            isinstance(stmt, ast.Expr)
+            and isinstance(stmt.value, ast.Constant)
+            and stmt.value.value is Ellipsis
+        ):
+            continue  # ...
+        istruzioni_reali.append(stmt)
+
+    if not istruzioni_reali:
+        pytest.fail(f"Funzione '{func.__name__}' non ancora implementata.", pytrace=False)
+
+
+def _ottieni_funzioni_esercizi():
+    """Restituisce la lista di nodi AST delle funzioni definite in esercizi.py."""
+    with open(esercizi.__file__, "r", encoding="utf-8") as f:
+        albero = ast.parse(f.read())
+    return [n for n in albero.body if isinstance(n, ast.FunctionDef)]
+
+
+# ==============================================================================
+# INDICATORE 1: Liste singole (Peso 4 -> max 20 pt)
+# ==============================================================================
+
 def test_indice_minimo_base():
-    assert indice_minimo([10, 3, 25, -4, 8]) == 3
-    assert indice_minimo([5, 2, 2, 9]) == 1
-    assert indice_minimo([7]) == 0
-    assert indice_minimo([]) is None
+    controlla_implementata(esercizi.indice_minimo)
+    assert esercizi.indice_minimo([5, 2, 8, 1, 9]) == 3
+    assert esercizi.indice_minimo([10, 20, 30]) == 0
+    assert esercizi.indice_minimo([-3, -7, -1]) == 1
+    assert esercizi.indice_minimo([]) is None
+
 
 def test_indice_minimo_random():
-    for _ in range(5):
-        dati = [random.randint(-100, 100) for _ in range(12)]
-        assert indice_minimo(dati) == dati.index(min(dati))
+    controlla_implementata(esercizi.indice_minimo)
+    for _ in range(15):
+        n = random.randint(1, 20)
+        dati = [random.randint(-100, 100) for _ in range(n)]
+        atteso = dati.index(min(dati))
+        assert esercizi.indice_minimo(dati.copy()) == atteso
 
 
-# --- 2. Test conta_maggiori_di ---
 def test_conta_maggiori_di_base():
-    assert conta_maggiori_di([4, 10, 6, 12, 6], 6) == 2
-    assert conta_maggiori_di([1, 2, 3], 10) == 0
-    assert conta_maggiori_di([], 5) == 0
+    controlla_implementata(esercizi.conta_maggiori_di)
+    assert esercizi.conta_maggiori_di([1, 5, 8, 3, 10], 4) == 3
+    assert esercizi.conta_maggiori_di([1, 2, 3], 5) == 0
+    assert esercizi.conta_maggiori_di([], 0) == 0
+
 
 def test_conta_maggiori_di_random():
-    for _ in range(5):
-        dati = [random.randint(-20, 50) for _ in range(15)]
-        soglia = random.randint(-10, 40)
-        assert conta_maggiori_di(dati, soglia) == sum(1 for x in dati if x > soglia)
+    controlla_implementata(esercizi.conta_maggiori_di)
+    for _ in range(15):
+        dati = [random.randint(-50, 50) for _ in range(random.randint(0, 20))]
+        soglia = random.randint(-50, 50)
+        atteso = len([x for x in dati if x > soglia])
+        assert esercizi.conta_maggiori_di(dati.copy(), soglia) == atteso
 
 
-# --- 3. Test calcola_differenza_estremi ---
 def test_calcola_differenza_estremi_base():
-    assert calcola_differenza_estremi([10, 3, 25, 8]) == 22
-    assert calcola_differenza_estremi([-10, -2, -5]) == 8
-    assert calcola_differenza_estremi([42]) == 0
-    assert calcola_differenza_estremi([]) == 0
+    controlla_implementata(esercizi.calcola_differenza_estremi)
+    assert esercizi.calcola_differenza_estremi([10, 2, 8, 25, 4]) == 23
+    assert esercizi.calcola_differenza_estremi([5, 5, 5]) == 0
+    assert esercizi.calcola_differenza_estremi([-10, -2, -5]) == 8
+    assert esercizi.calcola_differenza_estremi([]) is None
+
 
 def test_calcola_differenza_estremi_random():
-    for _ in range(5):
-        dati = [random.randint(-100, 100) for _ in range(10)]
-        assert calcola_differenza_estremi(dati) == (max(dati) - min(dati))
+    controlla_implementata(esercizi.calcola_differenza_estremi)
+    for _ in range(15):
+        dati = [random.randint(-100, 100) for _ in range(random.randint(1, 20))]
+        atteso = max(dati) - min(dati)
+        assert esercizi.calcola_differenza_estremi(dati.copy()) == atteso
 
 
-# --- 4. Test sostituisci_prima_occorrenza ---
 def test_sostituisci_prima_occorrenza_base():
-    assert sostituisci_prima_occorrenza([10, 20, 30, 20], 20, 99) == [10, 99, 30, 20]
-    assert sostituisci_prima_occorrenza([10, 20, 30], 50, 99) == [10, 20, 30]
-    assert sostituisci_prima_occorrenza([], 10, 20) == []
+    controlla_implementata(esercizi.sostituisci_prima_occorrenza)
+    assert esercizi.sostituisci_prima_occorrenza([1, 2, 3, 2, 4], 2, 99) == [1, 99, 3, 2, 4]
+    assert esercizi.sostituisci_prima_occorrenza([1, 2, 3], 5, 99) == [1, 2, 3]
+    assert esercizi.sostituisci_prima_occorrenza([], 1, 2) == []
+
 
 def test_sostituisci_prima_occorrenza_random():
-    for _ in range(5):
-        dati = [random.randint(1, 8) for _ in range(8)]
-        target = random.choice(dati)
-        atteso = list(dati)
-        atteso[atteso.index(target)] = 999
-        assert sostituisci_prima_occorrenza(list(dati), target, 999) == atteso
+    controlla_implementata(esercizi.sostituisci_prima_occorrenza)
+    for _ in range(15):
+        dati = [random.randint(0, 10) for _ in range(random.randint(1, 15))]
+        vecchio = random.randint(0, 10)
+        nuovo = random.randint(100, 200)
+        atteso = dati.copy()
+        if vecchio in atteso:
+            atteso[atteso.index(vecchio)] = nuovo
+        assert esercizi.sostituisci_prima_occorrenza(dati.copy(), vecchio, nuovo) == atteso
 
 
-# --- 5. Test rimuovi_a_indice ---
 def test_rimuovi_a_indice_base():
-    assert rimuovi_a_indice([10, 20, 30, 40], 1) == [10, 30, 40]
-    assert rimuovi_a_indice([10, 20], 0) == [20]
-    assert rimuovi_a_indice([10, 20], 5) == [10, 20]
-    assert rimuovi_a_indice([10, 20], -1) == [10, 20]
-    assert rimuovi_a_indice([], 0) == []
+    controlla_implementata(esercizi.rimuovi_a_indice)
+    assert esercizi.rimuovi_a_indice([10, 20, 30, 40], 1) == [10, 30, 40]
+    assert esercizi.rimuovi_a_indice([10, 20, 30], 0) == [20, 30]
+    assert esercizi.rimuovi_a_indice([10, 20, 30], 5) == [10, 20, 30]
+    assert esercizi.rimuovi_a_indice([10, 20, 30], -1) == [10, 20, 30]
+
 
 def test_rimuovi_a_indice_random():
-    for _ in range(5):
-        dati = [random.randint(1, 50) for _ in range(8)]
-        idx = random.randint(0, len(dati) - 1)
-        atteso = list(dati)
-        atteso.pop(idx)
-        assert rimuovi_a_indice(list(dati), idx) == atteso
+    controlla_implementata(esercizi.rimuovi_a_indice)
+    for _ in range(15):
+        dati = [random.randint(-50, 50) for _ in range(random.randint(0, 15))]
+        idx = random.randint(-2, len(dati) + 2)
+        atteso = dati.copy()
+        if 0 <= idx < len(atteso):
+            atteso.pop(idx)
+        assert esercizi.rimuovi_a_indice(dati.copy(), idx) == atteso
 
 
-# --- 6. Test somma_dispari_positivi ---
+# ==============================================================================
+# INDICATORE 2: Filtri e stringhe (Peso 3 -> max 15 pt)
+# ==============================================================================
+
 def test_somma_dispari_positivi_base():
-    assert somma_dispari_positivi([1, 2, 3, 4, 5]) == 9
-    assert somma_dispari_positivi([-5, -3, 0, 2, 4]) == 0
-    assert somma_dispari_positivi([-7, 3, -1, 5]) == 8
-    assert somma_dispari_positivi([]) == 0
+    controlla_implementata(esercizi.somma_dispari_positivi)
+    assert esercizi.somma_dispari_positivi([1, 2, 3, -5, 4, 7]) == 11
+    assert esercizi.somma_dispari_positivi([2, 4, -3, 0]) == 0
+    assert esercizi.somma_dispari_positivi([]) == 0
+
 
 def test_somma_dispari_positivi_random():
-    for _ in range(5):
-        dati = [random.randint(-50, 50) for _ in range(15)]
-        assert somma_dispari_positivi(dati) == sum(x for x in dati if x > 0 and x % 2 != 0)
+    controlla_implementata(esercizi.somma_dispari_positivi)
+    for _ in range(15):
+        dati = [random.randint(-50, 50) for _ in range(random.randint(0, 20))]
+        atteso = sum(x for x in dati if x > 0 and x % 2 != 0)
+        assert esercizi.somma_dispari_positivi(dati.copy()) == atteso
 
 
-# --- 7. Test conta_consonanti ---
 def test_conta_consonanti_base():
-    assert conta_consonanti("Python 3.12!") == 5
-    assert conta_consonanti("AEIOU aeiou 123") == 0
-    assert conta_consonanti("Scuola") == 3
+    controlla_implementata(esercizi.conta_consonanti)
+    assert esercizi.conta_consonanti("Ciao Mondo!") == 5
+    assert esercizi.conta_consonanti("AEIOU aeiou 123 !?") == 0
+    assert esercizi.conta_consonanti("Ciao 123!") == 1
+    assert esercizi.conta_consonanti("") == 0
+
 
 def test_conta_consonanti_random():
-    caratteri = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !?"
+    controlla_implementata(esercizi.conta_consonanti)
+    alfabeto_test = string.ascii_letters + string.digits + " !?"
     consonanti = set("bcdfghjklmnpqrstvwxyz")
-    for _ in range(5):
-        testo = "".join(random.choices(caratteri, k=25))
+    for _ in range(15):
+        testo = "".join(random.choice(alfabeto_test) for _ in range(random.randint(0, 40)))
         atteso = sum(1 for c in testo.lower() if c in consonanti)
-        assert conta_consonanti(testo) == atteso
+        assert esercizi.conta_consonanti(testo) == atteso
 
 
-# --- 8. Test prodotto_piu_economico (Liste parallele) ---
+# ==============================================================================
+# INDICATORE 3: Liste parallele (Peso 6 -> max 30 pt)
+# ==============================================================================
+
 def test_prodotto_piu_economico_base():
-    assert prodotto_piu_economico(["Mouse", "Tastiera", "Cavo"], [19.9, 45.0, 8.5]) == "Cavo"
-    assert prodotto_piu_economico(["Penna", "Matita", "Gomma"], [1.5, 1.5, 2.0]) == "Penna"
-    assert prodotto_piu_economico([], []) is None
-    assert prodotto_piu_economico(["Mouse"], [10.0, 20.0]) is None
+    controlla_implementata(esercizi.prodotto_piu_economico)
+    nomi = ["Pane", "Latte", "Miele", "Uova"]
+    prezzi = [2.5, 1.8, 6.0, 3.2]
+    assert esercizi.prodotto_piu_economico(nomi, prezzi) == "Latte"
+    assert esercizi.prodotto_piu_economico([], []) is None
+
 
 def test_prodotto_piu_economico_random():
-    pool = ["Monitor", "Webcam", "Cuffie", "SSD", "Hub USB", "Microfono"]
-    for _ in range(5):
-        prodotti = random.sample(pool, 4)
-        prezzi = [round(random.uniform(5.0, 150.0), 2) for _ in range(4)]
-        atteso = prodotti[prezzi.index(min(prezzi))]
-        assert prodotto_piu_economico(prodotti, prezzi) == atteso
+    controlla_implementata(esercizi.prodotto_piu_economico)
+    for _ in range(15):
+        n = random.randint(1, 12)
+        nomi = [f"Prod_{i}" for i in range(n)]
+        prezzi = [round(random.uniform(0.5, 100.0), 2) for _ in range(n)]
+        atteso = nomi[prezzi.index(min(prezzi))]
+        assert esercizi.prodotto_piu_economico(nomi.copy(), prezzi.copy()) == atteso
 
 
-# --- 9. Test filtra_sotto_scorta (Liste parallele) ---
 def test_filtra_sotto_scorta_base():
-    assert filtra_sotto_scorta(["Vite", "Bullone", "Dado", "Rondella"], [3, 15, 5, 2], 5) == ["Vite", "Rondella"]
-    assert filtra_sotto_scorta(["Vite", "Dado"], [10, 20], 5) == []
-    assert filtra_sotto_scorta([], [], 5) == []
-    assert filtra_sotto_scorta(["Vite"], [2, 3], 5) == []
+    controlla_implementata(esercizi.filtra_sotto_scorta)
+    nomi = ["Mele", "Pere", "Banane", "Kiwi"]
+    quantita = [10, 3, 15, 2]
+    assert esercizi.filtra_sotto_scorta(nomi, quantita, 5) == ["Pere", "Kiwi"]
+    assert esercizi.filtra_sotto_scorta(nomi, quantita, 1) == []
+    assert esercizi.filtra_sotto_scorta([], [], 5) == []
+
 
 def test_filtra_sotto_scorta_random():
-    pool = ["Monitor", "Webcam", "Cuffie", "SSD", "Hub USB", "Microfono"]
-    for _ in range(5):
-        prodotti = random.sample(pool, 5)
-        giacenze = [random.randint(0, 20) for _ in range(5)]
-        soglia = random.randint(4, 15)
-        atteso = [p for p, g in zip(prodotti, giacenze) if g < soglia]
-        assert filtra_sotto_scorta(prodotti, giacenze, soglia) == atteso
+    controlla_implementata(esercizi.filtra_sotto_scorta)
+    for _ in range(15):
+        n = random.randint(0, 15)
+        nomi = [f"Art_{i}" for i in range(n)]
+        quantita = [random.randint(0, 30) for _ in range(n)]
+        soglia = random.randint(0, 30)
+        atteso = [nomi[i] for i in range(n) if quantita[i] < soglia]
+        assert esercizi.filtra_sotto_scorta(nomi.copy(), quantita.copy(), soglia) == atteso
 
 
-# --- 10. Test calcola_incasso_scontato (Liste parallele) ---
 def test_calcola_incasso_scontato_base():
-    assert math.isclose(calcola_incasso_scontato([10.0, 20.0], [2, 3], 10.0), 72.0)
-    assert math.isclose(calcola_incasso_scontato([5.0, 15.0], [2, 2], 0.0), 40.0)
-    assert calcola_incasso_scontato([], [], 20.0) == 0.0
-    assert calcola_incasso_scontato([10.0], [1, 2], 10.0) == 0.0
+    controlla_implementata(esercizi.calcola_incasso_scontato)
+    prezzi = [10.0, 20.0, 5.0]
+    quantita = [2, 1, 4]
+    # Totale lordo = 20 + 20 + 20 = 60.0 -> sconto 10% = 54.0
+    assert esercizi.calcola_incasso_scontato(prezzi, quantita, 10) == pytest.approx(54.0)
+    assert esercizi.calcola_incasso_scontato([], [], 20) == pytest.approx(0.0)
+
 
 def test_calcola_incasso_scontato_random():
-    for _ in range(5):
-        prezzi = [round(random.uniform(2.0, 30.0), 2) for _ in range(5)]
-        quantita = [random.randint(1, 5) for _ in range(5)]
-        sconto = random.choice([5.0, 10.0, 15.0, 20.0, 25.0])
+    controlla_implementata(esercizi.calcola_incasso_scontato)
+    for _ in range(15):
+        n = random.randint(0, 12)
+        prezzi = [round(random.uniform(1.0, 50.0), 2) for _ in range(n)]
+        quantita = [random.randint(1, 10) for _ in range(n)]
+        sconto = random.randint(0, 50)
         lordo = sum(p * q for p, q in zip(prezzi, quantita))
-        atteso = lordo * (1.0 - sconto / 100.0)
-        assert math.isclose(calcola_incasso_scontato(prezzi, quantita, sconto), atteso)
+        atteso = lordo * (1 - sconto / 100)
+        assert esercizi.calcola_incasso_scontato(prezzi.copy(), quantita.copy(), sconto) == pytest.approx(atteso, rel=1e-4)
 
 
-# --- 11. Test salva_dati_separati ---
+# ==============================================================================
+# INDICATORE 4: Gestione File (Peso 5 -> max 25 pt)
+# ==============================================================================
+
 def test_salva_dati_separati_base(tmp_path):
-    file_test = tmp_path / "dati.txt"
-    salva_dati_separati(str(file_test), ["Nord", "Centro", "Sud"])
-    assert file_test.read_text(encoding="utf-8").strip() == "Nord;Centro;Sud"
+    controlla_implementata(esercizi.salva_dati_separati)
+    percorso = str(tmp_path / "out_base.txt")
+    esercizi.salva_dati_separati(percorso, ["Mario", "Anna", "Luca"], ";")
+    assert os.path.exists(percorso), "Il file non è stato creato."
+    with open(percorso, "r", encoding="utf-8") as f:
+        contenuto = f.read().strip()
+    assert contenuto == "Mario;Anna;Luca"
 
-    file_vuoto = tmp_path / "vuoto.txt"
-    salva_dati_separati(str(file_vuoto), [])
-    assert file_vuoto.exists()
-    assert file_vuoto.read_text(encoding="utf-8") == ""
 
 def test_salva_dati_separati_random(tmp_path):
+    controlla_implementata(esercizi.salva_dati_separati)
     for i in range(5):
-        file_rnd = tmp_path / f"out_{i}.txt"
-        dati = [random.randint(10, 99) for _ in range(7)]
-        salva_dati_separati(str(file_rnd), dati)
-        atteso = ";".join(str(x) for x in dati)
-        assert file_rnd.read_text(encoding="utf-8").strip() == atteso
+        percorso = str(tmp_path / f"out_rand_{i}.txt")
+        elementi = ["".join(random.choices(string.ascii_lowercase, k=5)) for _ in range(random.randint(1, 8))]
+        sep = random.choice([",", ";", "|", "-"])
+        esercizi.salva_dati_separati(percorso, elementi, sep)
+        assert os.path.exists(percorso)
+        with open(percorso, "r", encoding="utf-8") as f:
+            contenuto = f.read().strip()
+        assert contenuto == sep.join(elementi)
 
 
-# --- 12. Test leggi_interi_da_file ---
 def test_leggi_interi_da_file_base(tmp_path):
-    file_test = tmp_path / "numeri.txt"
-    file_test.write_text("15; 28; -4; 100\n", encoding="utf-8")
-    assert leggi_interi_da_file(str(file_test)) == [15, 28, -4, 100]
+    controlla_implementata(esercizi.leggi_interi_da_file)
+    percorso = str(tmp_path / "numeri_base.txt")
+    with open(percorso, "w", encoding="utf-8") as f:
+        f.write("10\n-5\n\n42\n0\n")
+    assert esercizi.leggi_interi_da_file(percorso) == [10, -5, 42, 0]
 
-    file_vuoto = tmp_path / "vuoto.txt"
-    file_vuoto.write_text("", encoding="utf-8")
-    assert leggi_interi_da_file(str(file_vuoto)) == []
 
 def test_leggi_interi_da_file_random(tmp_path):
+    controlla_implementata(esercizi.leggi_interi_da_file)
     for i in range(5):
-        file_rnd = tmp_path / f"in_{i}.txt"
-        numeri = [random.randint(-50, 200) for _ in range(8)]
-        file_rnd.write_text(";".join(str(n) for n in numeri), encoding="utf-8")
-        assert leggi_interi_da_file(str(file_rnd)) == numeri
+        percorso = str(tmp_path / f"numeri_rand_{i}.txt")
+        numeri = [random.randint(-200, 200) for _ in range(random.randint(1, 15))]
+        with open(percorso, "w", encoding="utf-8") as f:
+            f.write("\n".join(str(n) for n in numeri) + "\n")
+        assert esercizi.leggi_interi_da_file(percorso) == numeri
 
 
-# --- Controllo presenza Docstring su tutte le 12 funzioni ---
-def test_presenza_docstring():
-    funzioni = (
-        esercizi.indice_minimo,
-        esercizi.conta_maggiori_di,
-        esercizi.calcola_differenza_estremi,
-        esercizi.sostituisci_prima_occorrenza,
-        esercizi.rimuovi_a_indice,
-        esercizi.somma_dispari_positivi,
-        esercizi.conta_consonanti,
-        esercizi.prodotto_piu_economico,
-        esercizi.filtra_sotto_scorta,
-        esercizi.calcola_incasso_scontato,
-        esercizi.salva_dati_separati,
-        esercizi.leggi_interi_da_file,
-    )
-    for func in funzioni:
-        doc = func.__doc__
-        assert doc is not None and len(doc.strip()) > 10, (
-            f"Manca la docstring o è troppo corta in '{func.__name__}'!"
-        )
+# ==============================================================================
+# INDICATORE 5: Qualità e vincoli (Peso 2 -> max 10 pt)
+# ==============================================================================
 
-
-# --- Controllo divieto funzioni built-in ---
 def test_divieto_funzioni_builtin():
-    with open("esercizi.py", "r", encoding="utf-8") as f:
+    """Verifica che non siano usate le funzioni vietate (min, max, sum, sorted)."""
+    with open(esercizi.__file__, "r", encoding="utf-8") as f:
         albero = ast.parse(f.read())
 
-    funzioni_vietate = {"max", "min", "sum", "sorted"}
-
+    trovate = []
     for nodo in ast.walk(albero):
         if isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name):
-            assert nodo.func.id not in funzioni_vietate, (
-                f"Hai usato la funzione vietata '{nodo.func.id}()'. Devi implementare l'algoritmo manualmente!"
-            )
+            if nodo.func.id in BUILTIN_VIETATE:
+                trovate.append(nodo.func.id)
+
+    assert not trovate, f"Usate funzioni vietate: {', '.join(sorted(set(trovate)))}"
 
 
-# --- Controllo presenza commenti (#) su ogni funzione ---
+def test_presenza_docstring():
+    """Verifica che tutte le 12 funzioni mantengano una docstring non vuota."""
+    funzioni = _ottieni_funzioni_esercizi()
+    mancanti = [f.name for f in funzioni if not ast.get_docstring(f)]
+    assert not mancanti, f"Docstring mancante in: {', '.join(mancanti)}"
+
+
 def test_presenza_commenti():
-    with open("esercizi.py", "r", encoding="utf-8") as f:
-        sorgente = f.read()
+    """Verifica che ci siano almeno 2 commenti significativi per ciascuna funzione."""
+    with open(esercizi.__file__, "r", encoding="utf-8") as f:
+        righe = f.readlines()
 
-    albero = ast.parse(sorgente)
-    intervalli_funzioni = {}
-    for nodo in albero.body:
-        if isinstance(nodo, ast.FunctionDef):
-            intervalli_funzioni[nodo.name] = (nodo.lineno, nodo.end_lineno)
+    funzioni = _ottieni_funzioni_esercizi()
+    insufficienti = []
 
-    commenti_per_funzione = {nome: 0 for nome in intervalli_funzioni}
+    for func in funzioni:
+        inizio = func.lineno - 1
+        fine = func.end_lineno
+        commenti = 0
+        for riga in righe[inizio:fine]:
+            testo = riga.strip()
+            if "#" in testo:
+                parte_commento = testo.split("#", 1)[1].strip()
+                if parte_commento and not parte_commento.upper().startswith("TODO"):
+                    commenti += 1
+        if commenti < 2:
+            insufficienti.append(f"{func.name} ({commenti}/2)")
 
-    with open("esercizi.py", "rb") as f:
-        for token in tokenize.tokenize(f.readline):
-            if token.type == tokenize.COMMENT:
-                testo_commento = token.string.lstrip("#").strip()
-                # Ignora i TODO dello scheletro e i commenti vuoti
-                if not testo_commento or testo_commento.upper().startswith("TODO"):
-                    continue
-                riga = token.start[0]
-                for nome, (inizio, fine) in intervalli_funzioni.items():
-                    if inizio <= riga <= fine:
-                        commenti_per_funzione[nome] += 1
-                        break
-
-    funzioni_carenti = [
-        f"{nome} ({n}/2)" for nome, n in commenti_per_funzione.items() if n < 2
-    ]
-
-    assert not funzioni_carenti, (
-        "Devi inserire almeno 2 commenti significativi dentro OGNI funzione. "
-        f"Mancano commenti in: {', '.join(funzioni_carenti)}"
-    )
+    assert not insufficienti, f"Meno di 2 commenti in: {', '.join(insufficienti)}"
